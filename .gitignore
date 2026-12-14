@@ -14,3 +14,7 @@ build/foodFinder/localpycs/pyimod03_ctypes.pyc
 build/foodFinder/localpycs/pyimod04_pywin32.pyc
 build/foodFinder/localpycs/struct.pyc
 dist/foodFinder.exe
+
+# checkmenu
+node_modules/
+data/

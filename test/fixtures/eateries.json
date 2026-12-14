@@ -1,0 +1,397 @@
+{
+ "status": "success",
+ "data": {
+  "eateries": [
+   {
+    "id": 1,
+    "name": "Both Exact House Dining Room",
+    "campusArea": {
+     "descrshort": "West"
+    },
+    "latitude": 42.4,
+    "longitude": -76.4,
+    "operatingHours": [
+     {
+      "date": "2026-12-16",
+      "events": [
+       {
+        "descr": "Dinner",
+        "start": "5:00pm",
+        "end": "8:30pm",
+        "startTimestamp": 1797116400,
+        "endTimestamp": 1797129000,
+        "menu": [
+         {
+          "category": "Chef's Table",
+          "items": [
+           {
+            "item": "Smoked Gouda Macaroni & Cheese",
+            "healthy": false,
+            "sortIdx": 0
+           }
+          ]
+         },
+         {
+          "category": "Chef's Table - Sides",
+          "items": [
+           {
+            "item": "Simply Steamed Baby Carrots",
+            "healthy": false,
+            "sortIdx": 0
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "eateryTypes": [
+     {
+      "descr": "Dining Room"
+     }
+    ]
+   },
+   {
+    "id": 2,
+    "name": "Gouda Only Dining",
+    "campusArea": {
+     "descrshort": "North"
+    },
+    "latitude": 42.4,
+    "longitude": -76.4,
+    "operatingHours": [
+     {
+      "date": "2026-12-16",
+      "events": [
+       {
+        "descr": "Dinner",
+        "start": "5:00pm",
+        "end": "8:30pm",
+        "startTimestamp": 1797116400,
+        "endTimestamp": 1797129000,
+        "menu": [
+         {
+          "category": "Chef's Table",
+          "items": [
+           {
+            "item": "Smoked Gouda Macaroni & Cheese",
+            "healthy": false,
+            "sortIdx": 0
+           },
+           {
+            "item": "Roasted Carrots",
+            "healthy": false,
+            "sortIdx": 1
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "eateryTypes": [
+     {
+      "descr": "Dining Room"
+     }
+    ]
+   },
+   {
+    "id": 3,
+    "name": "Similar Both Dining Room",
+    "campusArea": {
+     "descrshort": "West"
+    },
+    "latitude": 42.4,
+    "longitude": -76.4,
+    "operatingHours": [
+     {
+      "date": "2026-12-16",
+      "events": [
+       {
+        "descr": "Dinner",
+        "start": "5:00pm",
+        "end": "8:30pm",
+        "startTimestamp": 1797116400,
+        "endTimestamp": 1797129000,
+        "menu": [
+         {
+          "category": "Al Forno",
+          "items": [
+           {
+            "item": "Chipotle Macaroni & Cheese",
+            "healthy": false,
+            "sortIdx": 0
+           }
+          ]
+         },
+         {
+          "category": "Soup",
+          "items": [
+           {
+            "item": "Cornell Carrot Ginger Soup",
+            "healthy": false,
+            "sortIdx": 0
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "eateryTypes": [
+     {
+      "descr": "Dining Room"
+     }
+    ]
+   },
+   {
+    "id": 4,
+    "name": "Mac Only Dining Room",
+    "campusArea": {
+     "descrshort": "Central"
+    },
+    "latitude": 42.4,
+    "longitude": -76.4,
+    "operatingHours": [
+     {
+      "date": "2026-12-16",
+      "events": [
+       {
+        "descr": "Dinner",
+        "start": "5:00pm",
+        "end": "8:30pm",
+        "startTimestamp": 1797116400,
+        "endTimestamp": 1797129000,
+        "menu": [
+         {
+          "category": "Grill",
+          "items": [
+           {
+            "item": "Mac & Cheese",
+            "healthy": false,
+            "sortIdx": 0
+           },
+           {
+            "item": "Hamburger",
+            "healthy": false,
+            "sortIdx": 1
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "eateryTypes": [
+     {
+      "descr": "Dining Room"
+     }
+    ]
+   },
+   {
+    "id": 5,
+    "name": "Nothing Dining Room",
+    "campusArea": {
+     "descrshort": "North"
+    },
+    "latitude": 42.4,
+    "longitude": -76.4,
+    "operatingHours": [
+     {
+      "date": "2026-12-16",
+      "events": [
+       {
+        "descr": "Dinner",
+        "start": "5:00pm",
+        "end": "8:30pm",
+        "startTimestamp": 1797116400,
+        "endTimestamp": 1797129000,
+        "menu": [
+         {
+          "category": "Grill",
+          "items": [
+           {
+            "item": "Hamburger",
+            "healthy": false,
+            "sortIdx": 0
+           }
+          ]
+         },
+         {
+          "category": "Condiments/Toppings",
+          "items": [
+           {
+            "item": "Shredded Carrot",
+            "healthy": false,
+            "sortIdx": 0
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "eateryTypes": [
+     {
+      "descr": "Dining Room"
+     }
+    ]
+   },
+   {
+    "id": 6,
+    "name": "Lunch Only Dining Room",
+    "campusArea": {
+     "descrshort": "West"
+    },
+    "latitude": 42.4,
+    "longitude": -76.4,
+    "operatingHours": [
+     {
+      "date": "2026-12-16",
+      "events": [
+       {
+        "descr": "Lunch",
+        "start": "11:00am",
+        "end": "2:00pm",
+        "startTimestamp": 1797094800,
+        "endTimestamp": 1797105600,
+        "menu": [
+         {
+          "category": "Grill",
+          "items": [
+           {
+            "item": "Smoked Gouda Macaroni & Cheese",
+            "healthy": false,
+            "sortIdx": 0
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "eateryTypes": [
+     {
+      "descr": "Dining Room"
+     }
+    ]
+   },
+   {
+    "id": 7,
+    "name": "Some Cafe",
+    "operatingHours": [
+     {
+      "date": "2026-12-16",
+      "events": [
+       {
+        "descr": "General",
+        "start": "8:00am",
+        "end": "5:00pm",
+        "startTimestamp": 1797086400,
+        "endTimestamp": 1797116400,
+        "menu": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": 8,
+    "name": "Bagel Caf\u00e9",
+    "campusArea": {
+     "descrshort": "Central"
+    },
+    "eateryTypes": [
+     {
+      "descr": "Cafe"
+     }
+    ],
+    "payMethods": [
+     {
+      "descrshort": "Meal Plan - Debit"
+     },
+     {
+      "descrshort": "Cornell Card"
+     }
+    ],
+    "diningItems": [
+     {
+      "category": "Bakery",
+      "item": "Bagels"
+     },
+     {
+      "category": "Bakery",
+      "item": "Mac & Cheese Bites"
+     },
+     {
+      "category": "Coffee",
+      "item": "Coffee"
+     }
+    ],
+    "operatingHours": [
+     {
+      "date": "2026-12-16",
+      "events": [
+       {
+        "descr": "Open",
+        "start": "8:00am",
+        "end": "3:00pm",
+        "startTimestamp": 1797084000,
+        "endTimestamp": 1797109200,
+        "menu": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": 9,
+    "name": "Hot Dog Cart",
+    "eateryTypes": [
+     {
+      "descr": "Cart"
+     }
+    ],
+    "payMethods": [
+     {
+      "descrshort": "Cash"
+     }
+    ],
+    "diningItems": [
+     {
+      "category": "Food",
+      "item": "Hot Dog"
+     }
+    ],
+    "operatingHours": []
+   },
+   {
+    "id": 10,
+    "name": "Shut Caf\u00e9",
+    "eateryTypes": [
+     {
+      "descr": "Cafe"
+     }
+    ],
+    "payMethods": [
+     {
+      "descrshort": "Meal Plan - Debit"
+     }
+    ],
+    "diningItems": [
+     {
+      "category": "Food",
+      "item": "Soup"
+     }
+    ],
+    "operatingHours": []
+   }
+  ]
+ }
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a09">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Cornell dining halls and eateries, ranked by the food you like.">
+  <title>checkmenu</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/big-shoulders-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="frame">
+    <aside class="controls">
+      <h1 class="brand">checkmenu</h1>
+
+      <section class="likes" aria-label="Foods you like">
+        <div class="field">
+          <label class="sr" for="q">Add a food you like</label>
+          <input id="q" type="text" inputmode="search" enterkeyhint="done"
+                 autocomplete="off" autocapitalize="off" spellcheck="false"
+                 placeholder="Add a food you like" role="combobox" aria-expanded="false"
+                 aria-controls="sugg" aria-autocomplete="list">
+        </div>
+        <ul id="sugg" class="sugg" role="listbox" aria-label="Suggestions"></ul>
+        <ol id="likes" class="liked"></ol>
+      </section>
+
+      <nav class="when" aria-label="Day and meal">
+        <div id="days" class="strip" role="tablist" aria-label="Day"></div>
+        <div id="slots" class="strip" role="tablist" aria-label="Meal"></div>
+      </nav>
+
+      <fieldset id="kinds" class="kinds">
+        <legend class="sr">Show</legend>
+        <label><input type="checkbox" value="hall" checked> Dining halls</label>
+        <label><input type="checkbox" value="eatery" checked> Eateries <span class="d">BRB</span></label>
+      </fieldset>
+    </aside>
+
+    <main id="board" class="board" aria-live="polite">
+      <p class="status">Loading</p>
+    </main>
+  </div>
+  <footer id="foot" class="foot"></footer>
+</body>
+</html>
