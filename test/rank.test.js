@@ -8,8 +8,11 @@ const raw = JSON.parse(readFileSync(new URL('./fixtures/eateries.json', import.m
 const feed = normalizeFeed(raw);
 const DATE = '2026-12-16';
 
-test('normalize keeps only places with menus', () => {
-  assert.equal(feed.halls.length, 6);
+test('normalize keeps dining halls with menus and BRB eateries', () => {
+  assert.deepEqual(feed.halls.map((h) => [h.id, h.kind]), [
+    [1, 'hall'], [2, 'hall'], [3, 'hall'], [4, 'hall'], [5, 'hall'], [6, 'hall'],
+    [8, 'eatery'], [10, 'eatery'],
+  ]);
   assert.deepEqual(feed.dates, [DATE]);
   const both = feed.halls.find((h) => h.id === 1);
   assert.equal(both.short, 'Both Exact');
@@ -42,7 +45,7 @@ test('two likes: both exact > exact + similar > both similar > one similar > non
   assert.deepEqual(ranked.map((r) => r.tier), [1, 1, 2, 2, 3]);
   // a carrot on the condiment bar does not count as "similar"
   assert.equal(ranked[4].hits.length, 0);
-  assert.deepEqual(closed.map((h) => h.id), [6]);
+  assert.deepEqual(closed.filter((h) => h.kind === 'hall').map((h) => h.id), [6]);
 });
 
 test('hits list exact matches before similar ones', () => {
@@ -54,9 +57,20 @@ test('hits list exact matches before similar ones', () => {
   ]);
 });
 
-test('no likes: every serving hall, no tiers', () => {
-  const { ranked } = rankHalls(feed, DATE, 'lunch', []);
-  assert.deepEqual(ranked.map((r) => [r.hall.id, r.tier]), [[6, 0]]);
+test('no likes: every open place, halls before eateries, no tiers', () => {
+  const { ranked, closed } = rankHalls(feed, DATE, 'lunch', []);
+  assert.deepEqual(ranked.map((r) => [r.hall.id, r.tier]), [[6, 0], [8, 0]]);
+  assert.ok(closed.some((h) => h.id === 10));
+});
+
+test('eateries use their fixed item list during open hours', () => {
+  const cafe = feed.halls.find((h) => h.id === 8);
+  assert.deepEqual(cafe.meals[0].slots, ['breakfast', 'lunch']);
+  assert.deepEqual(cafe.meals[0].stations.map((s) => s.name), ['Bakery', 'Coffee']);
+  const { ranked } = rankHalls(feed, DATE, 'breakfast', ['smoked gouda mac n cheese']);
+  assert.deepEqual(ranked.map((r) => [r.hall.id, r.tier]), [[8, 2]]);
+  const { ranked: dinner } = rankHalls(feed, DATE, 'dinner', []);
+  assert.ok(!dinner.some((r) => r.hall.id === 8));
 });
 
 test('opens on the meal being served now', () => {

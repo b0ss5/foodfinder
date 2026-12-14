@@ -3,58 +3,36 @@ import { suggest, words, compileLike, matchLevel, EXACT } from './match.js';
 
 const $ = (s) => document.querySelector(s);
 const LIKES_KEY = 'checkmenu.likes';
+const KINDS_KEY = 'checkmenu.kinds';
 const MAX_HITS = 5;
-const SLOT_LABEL = { breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner', late: 'late night' };
+const SLOT_LABEL = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', late: 'Late night' };
+const MENUS_URL = document.querySelector('meta[name="menus-url"]')?.content || 'api/menus';
 
 const state = {
   feed: null,
   dishes: [],
-  likes: loadLikes(),
+  likes: load(LIKES_KEY, []),
+  kinds: new Set(load(KINDS_KEY, ['hall', 'eatery'])),
   date: null,
   slot: null,
   today: null,
-  sugg: [],
+  items: [],
   active: -1,
 };
 
-/* ---------- letters ---------- */
-
-// Each letter gets a small, stable tilt so the board looks hand-set.
-function hash(str) {
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619);
+function load(key, fallback) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(v) ? v.filter((s) => typeof s === 'string') : fallback;
+  } catch {
+    return fallback;
   }
-  return h >>> 0;
 }
 
-function letters(el, text) {
-  el.textContent = '';
-  el.setAttribute('aria-label', text);
-  const parts = String(text).toUpperCase().split(/(\s+)/);
-  let i = 0;
-  for (const part of parts) {
-    if (!part) continue;
-    if (/^\s+$/.test(part)) {
-      el.append(' ');
-      continue;
-    }
-    const w = document.createElement('span');
-    w.className = 'w';
-    w.setAttribute('aria-hidden', 'true');
-    for (const ch of part) {
-      const h = hash(text + '|' + i++);
-      const c = document.createElement('span');
-      c.className = 'c';
-      c.textContent = ch;
-      c.style.setProperty('--r', `${((h % 1000) / 1000 - 0.5) * 2.6}deg`);
-      c.style.setProperty('--y', `${(((h >> 10) % 1000) / 1000 - 0.5) * 0.05}em`);
-      w.append(c);
-    }
-    el.append(w);
-  }
-  return el;
+function save(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
 }
 
 function el(tag, cls, text) {
@@ -64,22 +42,12 @@ function el(tag, cls, text) {
   return e;
 }
 
+// Only the places the filter lets through.
+function view() {
+  return { ...state.feed, halls: state.feed.halls.filter((h) => state.kinds.has(h.kind)) };
+}
+
 /* ---------- likes ---------- */
-
-function loadLikes() {
-  try {
-    const v = JSON.parse(localStorage.getItem(LIKES_KEY));
-    return Array.isArray(v) ? v.filter((s) => typeof s === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveLikes() {
-  try {
-    localStorage.setItem(LIKES_KEY, JSON.stringify(state.likes));
-  } catch {}
-}
 
 function addLike(text) {
   const t = text.replace(/\s+/g, ' ').trim();
@@ -87,14 +55,14 @@ function addLike(text) {
   const key = words(t).join(' ');
   if (state.likes.some((l) => words(l).join(' ') === key)) return;
   state.likes.push(t);
-  saveLikes();
+  save(LIKES_KEY, state.likes);
   renderLikes();
   renderBoard();
 }
 
 function removeLike(i) {
   state.likes.splice(i, 1);
-  saveLikes();
+  save(LIKES_KEY, state.likes);
   renderLikes();
   renderBoard();
 }
@@ -104,7 +72,7 @@ function renderLikes() {
   ol.textContent = '';
   state.likes.forEach((like, i) => {
     const li = el('li');
-    li.append(letters(el('span', 'txt'), like));
+    li.append(el('span', 'txt', like));
     const x = el('button', 'x', '×');
     x.type = 'button';
     x.setAttribute('aria-label', `Remove ${like}`);
@@ -123,57 +91,49 @@ function highlight(name, query) {
   const done = new Set(qs.slice(0, -1));
   for (const part of name.split(/(\s+)/)) {
     const w = words(part)[0];
-    if (w && (done.has(w) || (last && w.startsWith(last)))) {
-      frag.append(el('mark', null, part));
-    } else {
-      frag.append(part);
-    }
+    if (w && (done.has(w) || (last && w.startsWith(last)))) frag.append(el('mark', null, part));
+    else frag.append(part);
   }
   return frag;
 }
 
 function renderSuggestions() {
-  const q = $('#q').value;
+  const input = $('#q');
+  const q = input.value;
+  const typed = q.trim();
   const ul = $('#sugg');
   ul.textContent = '';
-  state.sugg = q.trim() ? suggest(q, state.dishes, 6) : [];
-  const typed = q.trim();
-  const items = [...state.sugg];
+  const items = typed ? suggest(q, state.dishes, 6) : [];
   // Always let people keep exactly what they typed.
-  if (typed && !items.some((s) => s.toLowerCase() === typed.toLowerCase())) {
-    items.push({ free: typed });
-  }
+  if (typed && !items.some((s) => s.toLowerCase() === typed.toLowerCase())) items.push({ free: typed });
   state.items = items;
   if (state.active >= items.length) state.active = items.length - 1;
+
   items.forEach((item, i) => {
-    const li = el('li');
     const b = el('button');
     b.type = 'button';
     b.id = `s${i}`;
     b.setAttribute('role', 'option');
     b.setAttribute('aria-selected', String(i === state.active));
     if (typeof item === 'string') {
-      b.append(el('span', 'glyph', '+'), el('span'));
-      b.lastChild.append(highlight(item, q));
+      b.append(highlight(item, q));
     } else {
       b.classList.add('free');
-      const s = el('span');
-      s.append('just “', el('b', null, item.free), '”');
-      b.append(el('span', 'glyph', '+'), s);
+      b.append('“', el('b', null, item.free), '”');
     }
-    b.addEventListener('pointerdown', (e) => e.preventDefault()); // keep keyboard up
+    b.addEventListener('pointerdown', (e) => e.preventDefault()); // keep the keyboard up
     b.addEventListener('click', () => pick(i));
+    const li = el('li');
     li.append(b);
     ul.append(li);
   });
-  const input = $('#q');
   input.setAttribute('aria-expanded', String(items.length > 0));
   if (state.active >= 0) input.setAttribute('aria-activedescendant', `s${state.active}`);
   else input.removeAttribute('aria-activedescendant');
 }
 
 function pick(i) {
-  const item = state.items?.[i];
+  const item = state.items[i];
   if (item == null) return;
   addLike(typeof item === 'string' ? item : item.free);
   $('#q').value = '';
@@ -189,7 +149,7 @@ function bindInput() {
     renderSuggestions();
   });
   q.addEventListener('keydown', (e) => {
-    const n = state.items?.length ?? 0;
+    const n = state.items.length;
     if (e.key === 'ArrowDown' && n) {
       e.preventDefault();
       state.active = (state.active + 1) % n;
@@ -214,13 +174,21 @@ function bindInput() {
   });
 }
 
-/* ---------- day + meal ---------- */
+/* ---------- filter ---------- */
 
-function dateLabel(iso) {
-  const d = new Date(`${iso}T12:00:00`);
-  const wd = d.toLocaleDateString('en-US', { weekday: 'short' });
-  return { wd, day: d.getDate() };
+function bindKinds() {
+  for (const box of document.querySelectorAll('#kinds input')) {
+    box.checked = state.kinds.has(box.value);
+    box.addEventListener('change', () => {
+      if (box.checked) state.kinds.add(box.value);
+      else state.kinds.delete(box.value);
+      save(KINDS_KEY, [...state.kinds]);
+      if (state.feed) setView(state.date, state.slot);
+    });
+  }
 }
+
+/* ---------- day + meal ---------- */
 
 function ithacaToday() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
@@ -228,7 +196,7 @@ function ithacaToday() {
 
 function slotsOn(date) {
   const have = new Set();
-  for (const h of state.feed.halls) {
+  for (const h of view().halls) {
     for (const m of h.meals) if (m.date === date) m.slots.forEach((s) => have.add(s));
   }
   return have;
@@ -243,10 +211,10 @@ function renderWhen() {
     b.type = 'button';
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', String(iso === state.date));
-    if (iso === state.today) b.textContent = 'today';
+    if (iso === state.today) b.textContent = 'Today';
     else {
-      const { wd, day } = dateLabel(iso);
-      b.append(`${wd} `, el('span', 'd', String(day)));
+      const d = new Date(`${iso}T12:00:00`);
+      b.append(`${d.toLocaleDateString('en-US', { weekday: 'short' })} `, el('span', 'n', String(d.getDate())));
     }
     b.addEventListener('click', () => setView(iso, state.slot));
     days.append(b);
@@ -278,17 +246,12 @@ function setView(date, slot) {
 
 /* ---------- board ---------- */
 
-function shortTime(t) {
-  return String(t).replace(':00', '').toLowerCase();
-}
+const shortTime = (t) => String(t).replace(':00', '').toLowerCase();
 
 function hoursText(services) {
-  const first = services[0];
-  const last = services[services.length - 1];
-  const s = shortTime(first.start);
-  const e = shortTime(last.end);
-  const sameHalf = s.slice(-2) === e.slice(-2);
-  return `${sameHalf ? s.slice(0, -2) : s}–${e}`;
+  const s = shortTime(services[0].start);
+  const e = shortTime(services[services.length - 1].end);
+  return `${s.slice(-2) === e.slice(-2) ? s.slice(0, -2) : s}–${e}`;
 }
 
 function metaFor(row) {
@@ -296,14 +259,12 @@ function metaFor(row) {
   const now = Date.now() / 1000;
   const first = row.services[0];
   const last = row.services[row.services.length - 1];
-  meta.append(`${row.hall.area} · `);
-  if (last.endTs < now) {
-    meta.append(el('s', null, hoursText(row.services)));
-  } else if (first.startTs <= now) {
-    meta.append(el('span', 'now', `til ${shortTime(last.end)}`));
-  } else {
-    meta.append(hoursText(row.services));
-  }
+  const bits = [row.hall.area];
+  if (row.hall.kind === 'eatery') bits.push('BRB');
+  meta.append(bits.filter(Boolean).join(' · ') + ' · ');
+  if (last.endTs < now) meta.append(el('s', null, hoursText(row.services)));
+  else if (first.startTs <= now) meta.append(el('span', 'now', `open til ${shortTime(last.end)}`));
+  else meta.append(hoursText(row.services));
   return meta;
 }
 
@@ -322,41 +283,43 @@ function menuFor(row, likes) {
       wrap.append(ul);
     }
   }
+  if (!wrap.childNodes.length) wrap.append(el('p', 'lbl', 'No menu posted'));
   return wrap;
 }
 
 function renderBoard() {
   const board = $('#board');
   if (!state.feed) return;
-  const { ranked, closed } = rankHalls(state.feed, state.date, state.slot, state.likes);
-  const likes = state.likes.map(compileLike);
   board.textContent = '';
-
-  if (!ranked.length) {
-    board.append(letters(el('p', 'status'), 'nothing served'));
+  if (!state.kinds.size) {
+    board.append(el('p', 'status', 'Nothing selected'));
+    return;
   }
+  const { ranked, closed } = rankHalls(view(), state.date, state.slot, state.likes);
+  const likes = state.likes.map(compileLike);
+  if (!ranked.length) board.append(el('p', 'status', 'Nothing open'));
 
   let prevTier = null;
   ranked.forEach((row, i) => {
-    if (prevTier !== null && row.tier !== prevTier) {
-      board.append(el('div', 'rule'));
-    }
+    if (prevTier !== null && row.tier !== prevTier) board.append(el('hr', 'rule'));
     prevTier = row.tier;
 
     const d = el('details', `hall t${row.tier}`);
     const sum = el('summary');
     sum.append(
       el('span', 'rank', String(i + 1)),
-      letters(el('h2', 'name'), row.hall.short),
+      el('h2', 'name', row.hall.short),
       el('span', 'tog', '+'),
       metaFor(row),
     );
     if (row.hits.length) {
       const ul = el('ul', 'hits');
-      row.hits.slice(0, MAX_HITS).forEach((h) => {
-        ul.append(el('li', h.level === EXACT ? 'exact' : 'similar', h.name));
-      });
-      if (row.hits.length > MAX_HITS) ul.append(el('li', 'more', `+${row.hits.length - MAX_HITS}`));
+      for (const h of row.hits.slice(0, MAX_HITS)) {
+        const li = el('li', h.level === EXACT ? 'exact' : 'similar');
+        li.append(el('span', 'mk', h.level === EXACT ? '=' : '≈'), h.name);
+        ul.append(li);
+      }
+      if (row.hits.length > MAX_HITS) ul.append(el('li', 'more', `+${row.hits.length - MAX_HITS} more`));
       sum.append(ul);
     }
     d.append(sum);
@@ -367,41 +330,44 @@ function renderBoard() {
   });
 
   if (closed.length) {
-    const p = el('p', 'closed', 'closed  ');
-    p.append(el('b', null, closed.map((h) => h.short).join(' · ')));
+    const p = el('p', 'closed', 'Closed ');
+    p.append(el('span', null, closed.map((h) => h.short).join(', ')));
     board.append(p);
   }
 }
 
 function renderFoot() {
-  const foot = $('#foot');
-  const t = new Date(state.feed.generatedAt * 1000).toLocaleTimeString('en-US', {
+  const t = new Date(state.feed.generatedAt * 1000).toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
   });
-  foot.textContent = `menus via cornell dining · ${t}`;
+  $('#foot').textContent = `Menus from Cornell Dining, ${t}`;
 }
 
 /* ---------- boot ---------- */
 
 async function boot() {
-  for (const n of document.querySelectorAll('[data-letters]')) letters(n, n.dataset.letters);
   renderLikes();
   bindInput();
+  bindKinds();
 
   let feed;
   try {
-    const res = await fetch('/api/menus');
+    const res = await fetch(MENUS_URL);
     if (!res.ok) throw new Error(res.status);
     feed = await res.json();
   } catch {
     $('#board').textContent = '';
-    $('#board').append(letters(el('p', 'status'), 'menus are down'));
+    $('#board').append(el('p', 'status', 'Menus unavailable'));
     return;
   }
   state.feed = feed;
   state.today = ithacaToday();
-  state.dishes = [...new Set(feed.halls.flatMap((h) => h.meals.flatMap((m) => m.stations.flatMap((s) => s.items))))];
+  state.dishes = [
+    ...new Set(feed.halls.flatMap((h) => h.meals.flatMap((m) => m.stations.flatMap((s) => s.items)))),
+  ];
 
   const [hDate, hSlot] = location.hash.slice(1).split('/');
   const def = defaultView(feed, Date.now() / 1000);

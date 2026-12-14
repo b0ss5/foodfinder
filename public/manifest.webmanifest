@@ -3,7 +3,7 @@
   "short_name": "checkmenu",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#161412",
-  "theme_color": "#161412",
+  "background_color": "#0a0a09",
+  "theme_color": "#0a0a09",
   "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

@@ -1,8 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#161412"/>
-  <g stroke="#000" stroke-opacity=".5" stroke-width="1">
-    <path d="M0 16.5h64M0 32.5h64M0 48.5h64"/>
-  </g>
-  <text x="32" y="47" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif"
-        font-weight="700" font-size="44" fill="#f2b230" transform="rotate(-4 32 32)">C</text>
+  <rect width="64" height="64" fill="#0a0a09"/>
+  <text x="32" y="46" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif"
+        font-weight="300" font-size="42" fill="#e6e3dc">c</text>
 </svg>

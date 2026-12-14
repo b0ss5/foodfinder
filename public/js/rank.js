@@ -30,7 +30,7 @@ export function rankHalls(feed, date, slot, likes) {
         }
       }
     }
-    if (!dishes.length) {
+    if (!services.length) {
       closed.push(hall);
       continue;
     }
@@ -73,6 +73,7 @@ export function rankHalls(feed, date, slot, likes) {
     (a, b) =>
       b.score - a.score ||
       b.hits.length - a.hits.length ||
+      (a.hall.kind === 'hall' ? 0 : 1) - (b.hall.kind === 'hall' ? 0 : 1) ||
       a.hall.short.localeCompare(b.hall.short),
   );
   closed.sort((a, b) => a.short.localeCompare(b.short));
@@ -82,7 +83,11 @@ export function rankHalls(feed, date, slot, likes) {
 // The meal to open on: whatever is being served now, else the next one.
 export function defaultView(feed, nowSec) {
   let best = null;
-  for (const hall of feed.halls) {
+  // Dining hall meal times decide; cafe hours span too much of the day.
+  const halls = feed.halls.some((h) => h.kind === 'hall')
+    ? feed.halls.filter((h) => h.kind === 'hall')
+    : feed.halls;
+  for (const hall of halls) {
     for (const m of hall.meals) {
       if (m.endTs <= nowSec) continue;
       if (!best || m.endTs < best.endTs) best = m;
