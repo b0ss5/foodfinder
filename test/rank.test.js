@@ -78,3 +78,18 @@ test('opens on the meal being served now', () => {
   assert.deepEqual(defaultView(feed, dinnerStart + 60), { date: DATE, slot: 'dinner' });
   assert.deepEqual(defaultView(feed, dinnerStart - 20000), { date: DATE, slot: 'lunch' });
 });
+
+test('rating sort: halls serving the best-rated dishes first', async () => {
+  const { rankByRatings } = await import('../public/js/rank.js');
+  const scores = {
+    'Hamburger': { score: 5, n: 3 },
+    'Chipotle Macaroni & Cheese': { score: 2, n: 1 },
+    'Roasted Carrots': { score: -3, n: 3 },
+  };
+  const { ranked } = rankByRatings(feed, DATE, 'dinner', scores, { 5: { avg: 5, n: 1 } });
+  const ids = ranked.map((r) => r.hall.id);
+  // 4 and 5 both serve the well-rated hamburger; 5 wins the tie on public stars
+  assert.deepEqual(ids.slice(0, 3), [5, 4, 3]);
+  assert.equal(ranked.find((r) => r.hall.id === 2).tier, 3); // only a badly rated dish
+  assert.deepEqual(ranked[0].rated.map((d) => d.name), ['Hamburger']);
+});

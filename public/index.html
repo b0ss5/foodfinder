@@ -11,37 +11,47 @@
   <title>checkmenu</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="preload" href="fonts/big-shoulders-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="12" cy="8.5" r="3.75"/><path d="M4.5 20.25c.9-3.6 3.9-5.75 7.5-5.75s6.6 2.15 7.5 5.75"/>
+    </symbol>
+    <symbol id="i-review" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M14.5 3.75H6.75v16.5h10.5V11"/><path d="M9.5 9.75h3M9.5 13.25h5M9.5 16.75h5"/>
+      <path d="M19.9 3.6a1.45 1.45 0 0 1 0 2.05l-5.15 5.15-2.4.35.35-2.4 5.15-5.15a1.45 1.45 0 0 1 2.05 0z"/>
+    </symbol>
+  </svg>
+
   <div class="frame">
     <aside class="controls">
-      <h1 class="brand">checkmenu</h1>
-
-      <section class="likes" aria-label="Foods you like">
-        <div class="field">
-          <label class="sr" for="q">Add a food you like</label>
-          <input id="q" type="text" inputmode="search" enterkeyhint="done"
-                 autocomplete="off" autocapitalize="off" spellcheck="false"
-                 placeholder="Add a food you like" role="combobox" aria-expanded="false"
-                 aria-controls="sugg" aria-autocomplete="list">
-        </div>
-        <ul id="sugg" class="sugg" role="listbox" aria-label="Suggestions"></ul>
-        <ol id="likes" class="liked"></ol>
-      </section>
+      <header class="top">
+        <h1 class="brand">checkmenu</h1>
+        <button id="profileBtn" class="icon" type="button" aria-label="Profile" aria-haspopup="dialog">
+          <svg width="24" height="24"><use href="#i-user"/></svg>
+        </button>
+      </header>
 
       <nav class="when" aria-label="Day and meal">
         <div id="days" class="strip" role="tablist" aria-label="Day"></div>
         <div id="slots" class="strip" role="tablist" aria-label="Meal"></div>
       </nav>
 
-      <fieldset id="kinds" class="kinds">
-        <legend class="sr">Show</legend>
-        <label><input type="checkbox" value="hall" checked> Dining halls</label>
-        <label><input type="checkbox" value="eatery" checked> Eateries <span class="d">BRB</span></label>
-      </fieldset>
+      <div class="opts">
+        <fieldset id="kinds" class="kinds">
+          <legend class="sr">Show</legend>
+          <label><input type="checkbox" value="hall" checked> Dining halls</label>
+          <label><input type="checkbox" value="eatery" checked> Eateries</label>
+        </fieldset>
+        <div id="sort" class="sort" role="radiogroup" aria-label="Sort by">
+          <span class="lab">Sort</span>
+          <button type="button" role="radio" data-sort="likes">Likes</button>
+          <button type="button" role="radio" data-sort="rated">Ratings</button>
+        </div>
+      </div>
     </aside>
 
     <main id="board" class="board" aria-live="polite">
@@ -49,5 +59,71 @@
     </main>
   </div>
   <footer id="foot" class="foot"></footer>
+
+  <dialog id="profile" class="sheet" aria-labelledby="profileTitle">
+    <div class="sheet-head">
+      <h2 id="profileTitle">Profile</h2>
+      <button class="icon close" type="button" data-close aria-label="Close">×</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-food" aria-controls="pane-food" aria-selected="true">Food</button>
+      <button type="button" role="tab" id="tab-reviews" aria-controls="pane-reviews" aria-selected="false">Reviews</button>
+    </div>
+    <div class="sheet-body">
+      <section id="account" class="account"></section>
+
+      <section id="pane-food" role="tabpanel" aria-labelledby="tab-food">
+        <h3 class="sub">Foods you like</h3>
+        <div class="field">
+          <label class="sr" for="q">Add a food you like</label>
+          <input id="q" type="text" inputmode="search" enterkeyhint="done"
+                 autocomplete="off" autocapitalize="off" spellcheck="false"
+                 placeholder="Add a food" role="combobox" aria-expanded="false"
+                 aria-controls="sugg" aria-autocomplete="list">
+        </div>
+        <ul id="sugg" class="sugg" role="listbox" aria-label="Suggestions"></ul>
+        <ol id="likes" class="liked"></ol>
+        <p id="likesEmpty" class="hint">Halls serving these rank first.</p>
+
+        <h3 class="sub">Favorites</h3>
+        <ol id="favs" class="liked"></ol>
+        <p id="favsEmpty" class="hint">Star foods in a hall review to add them here.</p>
+      </section>
+
+      <section id="pane-reviews" role="tabpanel" aria-labelledby="tab-reviews" hidden>
+        <ul id="myReviews" class="reviews"></ul>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="review" class="sheet" aria-labelledby="reviewTitle">
+    <div class="sheet-head">
+      <h2 id="reviewTitle"></h2>
+      <button class="icon close" type="button" data-close aria-label="Close">×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="rate-row">
+        <div id="stars" class="stars" role="radiogroup" aria-label="Your rating"></div>
+        <label class="switch">
+          <input id="pub" type="checkbox" role="switch" aria-label="Share rating publicly">
+          <span class="track" aria-hidden="true"></span>
+          <span>Public</span>
+        </label>
+      </div>
+      <label class="sr" for="notes">Personal review</label>
+      <textarea id="notes" rows="3" placeholder="Personal review (only you see this)"></textarea>
+
+      <div class="rate-head">
+        <h3 class="sub">Rate foods</h3>
+        <div id="modes" class="modes" role="radiogroup" aria-label="Rating to apply">
+          <button type="button" role="radio" data-mode="bad">Bad</button>
+          <button type="button" role="radio" data-mode="good">Good</button>
+          <button type="button" role="radio" data-mode="fav">★ Favorite</button>
+        </div>
+      </div>
+      <div id="rateList" class="rate-list"></div>
+      <p id="saved" class="saved" aria-live="polite"></p>
+    </div>
+  </dialog>
 </body>
 </html>

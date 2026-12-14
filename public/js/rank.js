@@ -80,6 +80,32 @@ export function rankHalls(feed, date, slot, likes) {
   return { ranked, closed };
 }
 
+// Orders open places by how well people rated the dishes they serve this meal.
+// dishScores: { [dish]: { score, n } } where favorite = 2, good = 1, bad = -1.
+// hallStars:  { [hallId]: { avg, n } } public star ratings, used for ties.
+export function rankByRatings(feed, date, slot, dishScores = {}, hallStars = {}) {
+  const { ranked, closed } = rankHalls(feed, date, slot, []);
+  for (const row of ranked) {
+    const rated = row.dishes
+      .map((d) => ({ name: d.name, score: dishScores[d.name]?.score ?? 0 }))
+      .filter((d) => d.score !== 0)
+      .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+    row.rated = rated;
+    row.score = rated.reduce((s, d) => s + d.score, 0);
+    row.tier = rated.some((d) => d.score > 0) ? 1 : 3;
+  }
+  const stars = (r) => hallStars[r.hall.id]?.avg ?? 0;
+  ranked.sort(
+    (a, b) =>
+      a.tier - b.tier ||
+      b.score - a.score ||
+      stars(b) - stars(a) ||
+      (a.hall.kind === 'hall' ? 0 : 1) - (b.hall.kind === 'hall' ? 0 : 1) ||
+      a.hall.short.localeCompare(b.hall.short),
+  );
+  return { ranked, closed };
+}
+
 // The meal to open on: whatever is being served now, else the next one.
 export function defaultView(feed, nowSec) {
   let best = null;
